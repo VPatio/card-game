@@ -12,92 +12,113 @@ class SimplifiedCard:
             self.simple_cards.append((card.rank, card.suit))
 
         self.simple_cards_arranged_by_rank = list(sorted(self.simple_cards, key = lambda x: x[0]))
-        print(self.simple_cards_arranged_by_rank)
+        self.simple_ranks = [rank for rank, suit in self.simple_cards]
+        self.simple_suits = [suit for rank, suit in self.simple_cards]
 
         self.plays = {
-            "High Card" : [( (1, 1) ), [15, 1], "Jewish"],
-            "Pair" : [( (1, 1),  (1, 1) ), [15, 2], "Multiple"],
-            "Triple" : [( (1, 1), (1, 1), (1, 1) ), [15, 3], "Multiple"],
-            "Mini Straight" : [( (1, 1), (2, 1), (3, 1) ), [35, 2], "Sequential"],
-            "Impossible" : [( (1, 1), (1, 1), (1, 1), (1, 1), (1, 1) ), [50, 4], "Multiple"],
-            "Flush" : [( (1, 1), (1, 1), (1, 1), (1, 1), (1, 1) ), [50, 5], "Suit"]
+            "High Card" : [( (0, 0) ), [15, 1], "Sorry"],
+            "Pair" : [( (0, 0),  (0, 0) ), [15, 2], "Multiple"],
+            "Triple" : [( (0, 0), (0, 0), (0, 0) ), [15, 3], "Multiple"],
+            "Mini Straight" : [( (0, 0), (1, 0), (2, 0) ), [35, 2], "Sequential"],
+            "Impossible" : [( (0, 0), (0, 0), (0, 0), (0, 0), (0, 0) ), [50, 4], "Multiple"],
+            "Flush" : [( (0, 0), (0, 0), (0, 0), (0, 0), (0, 0) ), [50, 5], "Suit"],
+            "Mini Flush" : [( (0, 0), (0, 0), (0, 0)), [25, 2], "Suit"]
             }
 
 
     
     def play(self, play_name):
 
-        adder = 0
-        init_adder = 0
         play_copy = self.plays[play_name][0]
-        temp_simple_cards = self.simple_cards.copy()
-        print(temp_simple_cards)
-
+        temp_simple_ranks = self.simple_ranks.copy()
+        temp_simple_suits = self.simple_suits.copy()
+        adder = 1
+        print(self.simple_suits) if self.plays[play_name][2] == "Suit" else print(self.simple_ranks)
 
         if play_name == "High Card":
             return True
         
-        if self.plays[play_name][2] == "Multiple":
+        if self.plays[play_name][2] in ("Multiple", "Sequential"):
 
-            for rank_check, suit_check in play_copy:
-                adder = 0
-                print(f"ITERATION: {1 + ( len(self.simple_cards) - len(temp_simple_cards))}")
+            while True:
+                print("RESET")
+                breaker = False
 
-                while True:
-                    print(f" card: {rank_check + init_adder, suit_check + adder} \n adder: {adder} \n if found? {(rank_check + init_adder, suit_check + adder) in temp_simple_cards}")
+                for counter, play_set in enumerate(play_copy):
 
-                    if (rank_check + init_adder, suit_check + adder) in temp_simple_cards:
-
-                        temp_simple_cards.remove((rank_check + init_adder, suit_check + adder))
+                    if breaker == True:
                         break
 
-                    else:
-                        adder += 1
+                    print(f"ITERATION: {1 + ( len(self.simple_ranks) - len(temp_simple_ranks))}")
 
-                        if adder >= 4:
+                    while True:
 
-                            if len(self.simple_cards) - len(temp_simple_cards) == 0:
+                        if adder + play_set[0] in temp_simple_ranks:
+                            print(f"card: [rank: {(adder + play_set[0])}] [no suit]")
+                            temp_simple_ranks.remove(adder + play_set[0])
 
-                                init_adder += 1
-                                adder = 0
-                                if init_adder >= 13:
-                                    return "Jewslam"
+                            if counter == len(play_copy) - 1:
+                                return True
+                            
+                            break
 
-                            else:
-                                return "No such card, I'm afraid."
+                        else:
 
-                        
-            return True if len(temp_simple_cards) == len(self.simple_cards) - len(play_copy) else False
+                            adder += 1
 
-
-
+                            if adder > 13:
+                                return False
+                            
+                            breaker = True
+                            break
+                
 
         if self.plays[play_name][2] == "Suit":
 
-            for (rank_check_useless, suit_check), (rank_mirror, suit_useless) in zip(play_copy, temp_simple_cards):
-                print(f"ITERATION: {1 + ( len(self.simple_cards) - len(temp_simple_cards))}")
+            while True:
+                breaker = False
 
-                while True:
-                    if (rank_mirror + adder, suit_check) in temp_simple_cards:
+                for counter, play_set in enumerate(play_copy):
+                    print(f"ITERATION: {1 + ( len(self.simple_suits) - len(temp_simple_suits))}")
 
-                        print(f" card: {rank_mirror, suit_check + adder} \n adder: {adder} \n if found? {(rank_mirror, suit_check + adder) in temp_simple_cards}")
-                        temp_simple_cards.remove((rank_mirror, suit_check + adder))
+                    if breaker == True:
                         break
 
-                    else:
+                    while True:
 
-                        adder += 1
-                        if adder > 4:
-                            return "No such card, I'm afraid."
-            return True if len(temp_simple_cards) == len(self.simple_cards) - len(play_copy) else False
-        
+                        if adder + play_set[1] in temp_simple_suits:
+                            print(f"card: [no rank] [suit: {(adder + play_set[1])}]")
+                            temp_simple_suits.remove(adder + play_set[1])
+
+                            if counter == len(play_copy) - 1:
+                                return True
+                            
+                            break
+
+                        else:
+
+                            adder += 1
+
+                            if adder > 4:
+                                return False
+                            
+                            breaker = True
+                            break
+                
+
+
+    def __str__(self):
+        return str(self.simple_cards)
 
 
 if __name__ == "__main__":
-    hand = card.Deck().deck_52(return_result = True)
+
+    hand = card.Deck.make_hand(card.Deck(), 10, return_result = True)
+
 
     simplified_hand = SimplifiedCard(hand)
-    print(simplified_hand.play("Impossible"))
+    print(simplified_hand)
+    print(simplified_hand.play("Mini Straight"))
     #print(simplified_hand.play_copy)
     #print(simplified_hand.simple_cards)
     #print(simplified_hand.adder)
