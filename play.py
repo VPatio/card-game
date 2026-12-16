@@ -33,7 +33,6 @@ class SimplifiedCard:
         temp_simple_ranks = self.simple_ranks.copy()
         temp_simple_suits = self.simple_suits.copy()
         adder = 1
-        print(self.simple_suits) if self.plays[play_name][2] == "Suit" else print(self.simple_ranks)
 
         if play_name == "High Card":
             return True
@@ -41,7 +40,7 @@ class SimplifiedCard:
         if self.plays[play_name][2] in ("Multiple", "Sequential"):
 
             while True:
-                print("RESET")
+                #print("RESET")
                 breaker = False
 
                 for counter, play_set in enumerate(play_copy):
@@ -49,12 +48,12 @@ class SimplifiedCard:
                     if breaker == True:
                         break
 
-                    print(f"ITERATION: {1 + ( len(self.simple_ranks) - len(temp_simple_ranks))}")
+                    #print(f"ITERATION: {1 + ( len(self.simple_ranks) - len(temp_simple_ranks))}")
 
                     while True:
 
                         if adder + play_set[0] in temp_simple_ranks:
-                            print(f"card: [rank: {(adder + play_set[0])}] [no suit]")
+                            #print(f"card: [rank: {(adder + play_set[0])}] [no suit]")
                             temp_simple_ranks.remove(adder + play_set[0])
 
                             if counter == len(play_copy) - 1:
@@ -76,10 +75,11 @@ class SimplifiedCard:
         if self.plays[play_name][2] == "Suit":
 
             while True:
+                #print("RESET")
                 breaker = False
 
                 for counter, play_set in enumerate(play_copy):
-                    print(f"ITERATION: {1 + ( len(self.simple_suits) - len(temp_simple_suits))}")
+                    #print(f"ITERATION: {1 + ( len(self.simple_suits) - len(temp_simple_suits))}")
 
                     if breaker == True:
                         break
@@ -87,7 +87,7 @@ class SimplifiedCard:
                     while True:
 
                         if adder + play_set[1] in temp_simple_suits:
-                            print(f"card: [no rank] [suit: {(adder + play_set[1])}]")
+                            #print(f"card: [no rank] [suit: {(adder + play_set[1])}]")
                             temp_simple_suits.remove(adder + play_set[1])
 
                             if counter == len(play_copy) - 1:
@@ -113,7 +113,7 @@ class SimplifiedCard:
 
 if __name__ == "__main__":
 
-    hand = card.Deck.make_hand(card.Deck(), 10, return_result = True)
+    hand = card.Deck.make_hand(card.Deck(True), 10, return_result = True)
 
 
     simplified_hand = SimplifiedCard(hand)

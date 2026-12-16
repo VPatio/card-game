@@ -51,19 +51,20 @@ class CardGen:
 class Deck:
 #instead of always having to refer to self.deck you can go use return_result to instantly get that
 
+    rank_deck: int = 0
+    suit_deck: int = 0
+    rank_list_deck: list[str] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    suit_list_deck: list[str] = [1, 2, 3, 4]
 
-    def __init__(self):
-        self.rank_deck: int = 0
-        self.suit_deck: int = 0
-        self.rank_list_deck: list[str] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
-        self.suit_list_deck: list[str] = [1, 2, 3, 4]
+    def __init__(self, deck_52 = False):
 
 
         self.deck: list = []
 
-        for rank in self.rank_list_deck:
+        if deck_52:
             for suit in self.suit_list_deck:
-                self.deck.append(CardGen(rank, suit))
+                for rank in self.rank_list_deck:
+                    self.deck.append(CardGen(rank, suit))
 
         self.copy_deck: list = self.deck.copy()
 
@@ -103,17 +104,17 @@ class Deck:
         if return_result == True:
             return self.deck
 
-    #def __repr__(self):
-    #    return ", ".join([card.card_name for card in self.deck])
+    def __str__(self):
+        return ", ".join([card.card_name for card in self.deck])
 
 
 if __name__ == "__main__":
     #print(deck := Deck().deck_52(return_result= True))
     #print(deck)
 
-    deck2 = Deck()
+    deck2 = Deck(True)
     deck2.add_card(CardGen(rank= 11, suit= 2))
-    print(deck2.deck)
+    print([card.border for card in deck2.deck])
 
     #print([card for card in deck.deck])
 
