@@ -1,6 +1,7 @@
 import card
-import play
 
-hand = play.SimplifiedCard(card.Deck.make_hand(card.Deck(True), 10, True))
+hand = card.Deck(True)
+hand.make_hand(10)
 
-print(f"You can play a Mini Straight, \nThis was your hand: {[cardo.card_name for cardo in hand]}") if hand.play("Mini Straight") else print(hand)
+print(hand.play("Mini Straight"))
+print(hand.hand)

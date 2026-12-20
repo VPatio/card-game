@@ -38,7 +38,6 @@ class CardGen:
     @property
     def border(self):
         self.bordered_card = self.border_maker[f"{self.border_value}_left"] + self.card_name + self.border_maker[f"{self.border_value}_right"]
-        #for debugging purposes, don't listen to warning
 
         return self.bordered_card
     
@@ -46,10 +45,17 @@ class CardGen:
         return self.card_name
 
 
-
-
 class Deck:
-#instead of always having to refer to self.deck you can go use return_result to instantly get that
+
+    plays = {
+        "High Card" : [( (0, 0) ), [15, 1], "Sorry"],
+        "Pair" : [( (0, 0),  (0, 0) ), [15, 2], "Multiple"],
+        "Triple" : [( (0, 0), (0, 0), (0, 0) ), [15, 3], "Multiple"],
+        "Mini Straight" : [( (0, 0), (1, 0), (2, 0) ), [35, 2], "Sequential"],
+        "Impossible" : [( (0, 0), (0, 0), (0, 0), (0, 0), (0, 0) ), [50, 4], "Multiple"],
+        "Flush" : [( (0, 0), (0, 0), (0, 0), (0, 0), (0, 0) ), [50, 5], "Suit"],
+        "Mini Flush" : [( (0, 0), (0, 0), (0, 0)), [25, 2], "Suit"]
+    }
 
     rank_deck: int = 0
     suit_deck: int = 0
@@ -57,7 +63,6 @@ class Deck:
     suit_list_deck: list[str] = [1, 2, 3, 4]
 
     def __init__(self, deck_52 = False):
-
 
         self.deck: list = []
 
@@ -103,6 +108,81 @@ class Deck:
 
         if return_result == True:
             return self.deck
+
+    def play(self, play_name):
+
+        if play_name == "High Card":
+            return True
+
+        play_copy = Deck.plays[play_name][0]
+        play_type = Deck.plays[play_name][2]
+
+        temp_simple_ranks = []
+        temp_simple_suits = []
+        for stuff_card in self.hand:
+            temp_simple_ranks.append(stuff_card.rank)
+            temp_simple_suits.append(stuff_card.suit)
+        adder = 1
+
+        if play_type in ("Multiple", "Sequential"):
+
+            while True:
+                breaker = False
+
+                for counter, play_set in enumerate(play_copy):
+
+                    if breaker == True:
+                        break
+
+                    while True:
+                        if adder + play_set[0] in temp_simple_ranks:
+
+                            temp_simple_ranks.remove(adder + play_set[0])
+
+                            if counter == len(play_copy) - 1:
+                                return True
+                            
+                            break
+                        else:
+                            adder += 1
+
+                            if adder > 13:
+                                return False
+                            
+                            breaker = True
+                            break
+
+        if play_type == "Suit":
+        
+            while True:
+                breaker = False
+
+                for counter, play_set in enumerate(play_copy):
+        
+                    if breaker == True:
+                        break
+        
+                    while True:
+                        if adder + play_set[1] in temp_simple_suits:
+        
+                            temp_simple_suits.remove(adder + play_set[1])
+        
+                            if counter == len(play_copy) - 1:
+                                return True
+                                    
+                            break
+                        else:
+                            adder += 1
+        
+                            if adder > 4:
+                                return False
+                                    
+                            breaker = True
+                            break
+
+    @property
+    def simple_deck(self):
+        return [ (card.rank, card.suit) for card in self.deck]
 
     def __str__(self):
         return ", ".join([card.card_name for card in self.deck])
