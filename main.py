@@ -1,8 +1,9 @@
 import card
 
-hand = card.Deck()
-hand.deck_52()
 
-print(f"Your hand: {hand.make_hand(5, return_result = True)} \nRest of the deck: {hand.deck}")
-print(f"New hand: {hand.make_hand(5, return_result = True)} \nRest of the deck: {hand.deck}")
-print(f"Resetting deck: {hand.reset_deck(return_result = True)}")
+deck = card.Deck((1,1), (1,1), deck_52= True)
+hand = card.Deck(*deck.make_hand(10, True))
+
+print(hand.play("Mini Straight"))
+print(f" hand: {[card_.simple for card_ in hand.deck]} \n\n")
+print(f" deck: {[card_.simple for card_ in deck.deck]} \n\n")

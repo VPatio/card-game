@@ -22,6 +22,7 @@ class CardGen:
         self.rank = rank
         self.suit = suit
         self.card_name = self.converter_rank.get(rank) + " of " + self.converter_suit.get(suit)
+        self.simple = (rank, suit)
 
         if rank in self.border_check1:
             self.border_value: int = 1
@@ -38,7 +39,6 @@ class CardGen:
     @property
     def border(self):
         self.bordered_card = self.border_maker[f"{self.border_value}_left"] + self.card_name + self.border_maker[f"{self.border_value}_right"]
-        #for debugging purposes, don't listen to warning
 
         return self.bordered_card
     
@@ -46,42 +46,38 @@ class CardGen:
         return self.card_name
 
 
-
-
 class Deck:
-#instead of always having to refer to self.deck you can go use return_result to instantly get that
 
+    plays = {
+        "High Card" : [( (0, 0) ), [15, 1], "Sorry"],
+        "Pair" : [( (0, 0),  (0, 0) ), [15, 2], "Multiple"],
+        "Triple" : [( (0, 0), (0, 0), (0, 0) ), [15, 3], "Multiple"],
+        "Mini Straight" : [( (0, 0), (1, 0), (2, 0) ), [35, 2], "Sequential"],
+        "Impossible" : [( (0, 0), (0, 0), (0, 0), (0, 0), (0, 0) ), [50, 4], "Multiple"],
+        "Flush" : [( (0, 0), (0, 0), (0, 0), (0, 0), (0, 0) ), [50, 5], "Suit"],
+        "Mini Flush" : [( (0, 0), (0, 0), (0, 0)), [25, 2], "Suit"]
+    }
 
-    def __init__(self):
-        self.rank_deck: int = 0
-        self.suit_deck: int = 0
-        self.rank_list_deck: list[str] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
-        self.suit_list_deck: list[str] = [1, 2, 3, 4]
+    rank_deck: int = 0
+    suit_deck: int = 0
+    rank_list_deck: list[str] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    suit_list_deck: list[str] = [1, 2, 3, 4]
 
+    def __init__(self, *cards, deck_52 = False):
 
         self.deck: list = []
-        self.copy_deck: list = []
 
-    def deck_52(self, return_result: bool = False) -> list[CardGen]:
-        self.deck = []
-        self.copy_deck = []
+        if deck_52:
+            for suit in self.suit_list_deck:
+                for rank in self.rank_list_deck:
+                    self.add_card(CardGen(rank, suit))
 
-        while True:
-            self.deck.append(CardGen(self.rank_list_deck[self.rank_deck], self.suit_list_deck[self.suit_deck]))
-            self.copy_deck.append(CardGen(self.rank_list_deck[self.rank_deck], self.suit_list_deck[self.suit_deck]))
+        if cards:
+            for rank, suit in cards:
+                self.add_card(CardGen(rank, suit))
 
-            if self.rank_deck == 12:
-                self.rank_deck = 0
-                self.suit_deck += 1
-            else:
-                self.rank_deck += 1
+        self.copy_deck: list = self.deck.copy()
 
-            if self.suit_deck == 4:
-                #self.suit_deck = 0 dont need cuz at init it just resets anyways 0.0001 nanoseconds faster 
-                break
-        
-        if return_result == True:
-            return self.deck
 
     def add_card(self, card_to_add: CardGen, return_result: bool = False):
 
@@ -92,7 +88,7 @@ class Deck:
             raise Exception("Not built with CardGen class")
         
         self.deck.append(card_to_add)
-        self.copy_deck.append(card_to_add)
+        self.copy_deck = self.deck.copy()
         #blueprint for adding card: Deck.add_card(CardGen(Rank_num, Suit_num))
 
         if return_result == True:
@@ -106,7 +102,7 @@ class Deck:
             self.hand.append(self.deck.pop(random.randint(0, len(self.deck) - 1)))
 
         if return_result == True:
-            return self.hand
+            return tuple([card.simple for card in self.hand])
 
         #do I want to just return this or make as class variable? Class variable better because then I can make methods for it, but then do I make a new class for hand instead?? Just do class rn. I did sep class but in a completely different meaning yay
     
@@ -118,18 +114,70 @@ class Deck:
         if return_result == True:
             return self.deck
 
-    #def __repr__(self):
-    #    return ", ".join([card.card_name for card in self.deck])
+    def play(self, play_name):
+
+        if play_name == "High Card":
+            return True
+
+        play_copy = Deck.plays[play_name][0]
+        play_type = Deck.plays[play_name][2]
+
+        adder = 1
+
+        if play_type in ("Multiple", "Sequential"):
+
+            to_check = [card.rank for card in self.deck]
+            adder_check = 13
+            play_set_index = 0
+
+        elif play_type == "Suit":
+
+            to_check = [card.suit for card in self.deck]
+            adder_check = 4
+            play_set_index = 1
+
+        while True:
+            breaker = False
+
+            for counter, play_set in enumerate(play_copy):
+
+                if breaker == True:
+                    break
+
+                while True:
+                    if adder + play_set[play_set_index] in to_check:
+
+                        to_check.remove(adder + play_set[play_set_index])
+
+                        if counter == len(play_copy) - 1:
+                            return True
+                        
+                        break
+                    else:
+                        adder += 1
+
+                        if adder > adder_check:
+                            return False
+                        
+                        breaker = True
+                        break
+
+
+    @property
+    def simple_deck(self):
+        return [ (card.rank, card.suit) for card in self.deck]
+
+    def __str__(self):
+        return ", ".join([card.card_name for card in self.deck])
 
 
 if __name__ == "__main__":
     #print(deck := Deck().deck_52(return_result= True))
     #print(deck)
 
-    deck2 = Deck()
-    deck2.deck_52()
+    deck2 = Deck((1,1))
     deck2.add_card(CardGen(rank= 11, suit= 2))
-    print(deck2.deck)
+    print([card.simple for card in deck2.deck])
 
     #print([card for card in deck.deck])
 
