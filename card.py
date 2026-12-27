@@ -58,8 +58,6 @@ class Deck:
         "Mini Flush" : [( (0, 0), (0, 0), (0, 0)), [25, 2], "Suit"]
     }
 
-    rank_deck: int = 0
-    suit_deck: int = 0
     rank_list_deck: list[str] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     suit_list_deck: list[str] = [1, 2, 3, 4]
 
@@ -161,11 +159,6 @@ class Deck:
                         
                         breaker = True
                         break
-
-
-    @property
-    def simple_deck(self):
-        return [ (card.rank, card.suit) for card in self.deck]
 
     def __str__(self):
         return ", ".join([card.card_name for card in self.deck])
