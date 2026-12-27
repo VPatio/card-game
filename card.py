@@ -122,68 +122,46 @@ class Deck:
         play_copy = Deck.plays[play_name][0]
         play_type = Deck.plays[play_name][2]
 
-        temp_simple_ranks = []
-        temp_simple_suits = []
-        for stuff_card in self.deck:
-            temp_simple_ranks.append(stuff_card.rank)
-            temp_simple_suits.append(stuff_card.suit)
         adder = 1
 
         if play_type in ("Multiple", "Sequential"):
 
-            while True:
-                breaker = False
+            to_check = [card.rank for card in self.deck]
+            adder_check = 13
+            play_set_index = 0
 
-                for counter, play_set in enumerate(play_copy):
+        elif play_type == "Suit":
 
-                    if breaker == True:
+            to_check = [card.suit for card in self.deck]
+            adder_check = 4
+            play_set_index = 1
+
+        while True:
+            breaker = False
+
+            for counter, play_set in enumerate(play_copy):
+
+                if breaker == True:
+                    break
+
+                while True:
+                    if adder + play_set[play_set_index] in to_check:
+
+                        to_check.remove(adder + play_set[play_set_index])
+
+                        if counter == len(play_copy) - 1:
+                            return True
+                        
+                        break
+                    else:
+                        adder += 1
+
+                        if adder > adder_check:
+                            return False
+                        
+                        breaker = True
                         break
 
-                    while True:
-                        if adder + play_set[0] in temp_simple_ranks:
-
-                            temp_simple_ranks.remove(adder + play_set[0])
-
-                            if counter == len(play_copy) - 1:
-                                return True
-                            
-                            break
-                        else:
-                            adder += 1
-
-                            if adder > 13:
-                                return False
-                            
-                            breaker = True
-                            break
-
-        if play_type == "Suit":
-        
-            while True:
-                breaker = False
-
-                for counter, play_set in enumerate(play_copy):
-        
-                    if breaker == True:
-                        break
-        
-                    while True:
-                        if adder + play_set[1] in temp_simple_suits:
-        
-                            temp_simple_suits.remove(adder + play_set[1])
-        
-                            if counter == len(play_copy) - 1:
-                                return True
-                                    
-                            break
-                        else:
-                            adder += 1
-        
-                            if adder > 4:
-                                return False
-                                    
-                            breaker = True
-                            break
 
     @property
     def simple_deck(self):
